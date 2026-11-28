@@ -23,8 +23,9 @@ which are the release and the commit its tag names. It runs on Docker
 Hardened Images' [`aspnetcore`](https://hub.docker.com/hardened-images/catalog)
 for Debian 13: the .NET runtime, ICU and OpenSSL, no shell and no package
 manager. The app is built framework-dependent, so rebuilding the image
-patches the runtime. Every stage of the build is also a DHI image, and CI
-refuses to build until Docker's signature on each is verified:
+patches the runtime. Every stage of the build but ffprobe's carrier,
+below, is also a DHI image, and CI refuses to build until Docker's
+signature on each is verified, and the carrier's attestation:
 
 - `fetch` checks out the commit and asserts the release's tag still names
   it.
@@ -37,6 +38,20 @@ refuses to build until Docker's signature on each is verified:
   errors: the scan already blocks a package with an advisory that the
   image does not ship yet, and an error would hold back every other update
   until upstream moved.
+- ffprobe, which Radarr runs to read media files, is not built here: the
+  final image copies it, with its licences and patches, from the
+  `ghcr.io/divbast/ffmpeg:servarr` carrier of
+  [divbast/native-tools](https://github.com/divbast/native-tools), by
+  digest. ci verifies that digest's attestation before the image builds.
+  It decodes video, so Radarr reads the bit depth and HDR format of a
+  file, and links to the base's C library, mathematics library and zlib.
+  The `ffprobe-check` stage holds it to what the base ships and to
+  position-independence, binding at load and a read-only relocation table.
+  Publish also writes the ffprobe that NuGet ships with Radarr's
+  project; `backend` removes it, so the image holds one.
+- `sbom` writes an SBOM of ffprobe, which the scan reads: its components
+  are the carrier's own, with their CPEs, and only their path here is
+  added.
 - `probe` builds the health probe, a static Go binary on the standard
   library alone.
 
@@ -302,17 +317,22 @@ There is no shell in the image, so these cannot work:
 - Any other interpreted script.
 
 A static binary on a mount still runs, unless you mount it from somewhere
-`noexec`. `ffprobe`, which Radarr runs to read media files, is a static
-binary in the image itself.
+`noexec`. `ffprobe`, which Radarr runs to read media files, is a binary in
+the image itself.
 
 ## ffprobe
 
 `/app/bin/ffprobe`, which Radarr runs to read a media file's streams, is
-a static FFmpeg 9.0.2 build, from upstream's pin of `Openur.FFprobeStatic`
-on NuGet, as upstream's own packages ship it. **The image scan cannot see
-it.** A static build carries no package record, so a scan finding against
-FFmpeg, or a library linked into it, blocks nothing here. It moves only
-when upstream moves that package.
+FFmpeg's `ffprobe`, built once in
+[divbast/native-tools](https://github.com/divbast/native-tools) from
+FFmpeg's source and attested there, and not the build that upstream's
+`Openur.FFprobeStatic` package on NuGet ships. It has every video decoder,
+so Radarr reads the bit depth and HDR format of a file. A scan cannot see
+into a binary, so the image carries an SBOM of ffmpeg and dav1d,
+`/usr/local/share/divbast/sbom.cdx.json`, which the scan reads through the
+image's `io.github.divbast.scan.sboms` label. The licences of both are in
+`/usr/local/share/doc/ffmpeg` and `/usr/local/share/doc/dav1d`. It moves
+when the carrier's digest does.
 
 ## Media and hardlinks
 
@@ -403,7 +423,8 @@ healthy under every authentication method and URL base, refuses an
 unwritable or missing `/config`, exits on a startup failure, runs on a
 `/config` another image left, makes and serves a backup within the `/tmp`
 it is given, restores one through the UI's upload and a restart of the
-container, and runs `ffprobe`.
+container, runs `ffprobe`, and has it read a 10-bit HDR10 sample's pixel
+format, colour and frame side data.
 
 ### Publishing
 
