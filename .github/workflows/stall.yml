@@ -26,7 +26,7 @@ concurrency:
 jobs:
   stall:
     name: stall
-    uses: divbast/ci/.github/workflows/stall.yml@9621a7fe4d6dc62a401f94f772040abfbd27b754 # v7.0.0
+    uses: divbast/ci/.github/workflows/stall.yml@e8a3d11145f94c3cfd093ad858fad3c7aa5c1bf7 # v7.4.0
     with:
       published: ghcr.io/divbast/radarr:latest
     # Everything stall.yml's job asks for: a called job that asks for more
