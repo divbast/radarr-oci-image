@@ -464,9 +464,12 @@ Radarr's version lives. The pull requests Renovate opens here are:
   the release's tag names, and the build fails if the tag ever names
   another.
 - A new DHI image arrives as a pull request that moves its digest, and CI
-  verifies Docker's signature before it builds. The .NET SDK and the
-  ASP.NET Core runtime move together in one pull request, and a new .NET
-  major waits for approval on the Dependency Dashboard.
+  verifies Docker's signature before it builds. The app is built with
+  `TargetLatestRuntimePatch` off, so it asks for .NET x.0.0 and runs on the
+  runtime image's newest patch: the SDK and the ASP.NET Core runtime move
+  on their own, each when DHI serves it. Only a new .NET major moves both
+  in one pull request, and it waits for approval on the Dependency
+  Dashboard.
 - A release of divbast/ci arrives as one pull request that moves every
   workflow's pin of it together.
 - The toolchain in `mise.toml` moves by pull requests of its own.

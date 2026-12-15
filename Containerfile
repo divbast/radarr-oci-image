@@ -101,12 +101,18 @@ RUN sdk=$(cd / && dotnet --version); /tmp/global-json.sh global.json "${sdk}"
 # ci's scan already blocks a package with an advisory the image does not
 # already ship. %3B is msbuild's escaped semicolon, which keeps the four in
 # one property.
+# Upstream sets TargetLatestRuntimePatch for its self-contained releases.
+# In this framework-dependent build it would make the app need the runtime
+# patch its SDK knows, so an SDK that DHI publishes before the matching
+# runtime would build an app that does not start. Off, the app asks for
+# 10.0.0 and runs on the runtime image's newest patch.
 RUN case "${TARGETARCH}" in \
         amd64) rid=linux-x64 ;; \
         arm64) rid=linux-arm64 ;; \
         *) echo "no .NET runtime identifier for ${TARGETARCH}" >&2; exit 1 ;; \
     esac; \
     printf '%s\n' -p:Configuration=Release -p:Platform=Posix -p:SelfContained=false \
+        -p:TargetLatestRuntimePatch=false \
         "-p:RuntimeIdentifiers=${rid}" "-p:AssemblyVersion=${RADARR_VERSION}" \
         -p:AssemblyConfiguration=master -p:EnableAnalyzers=false -p:SentryUploadSymbols=false \
         -p:WarningsNotAsErrors=NU1901%3BNU1902%3BNU1903%3BNU1904 \

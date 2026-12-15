@@ -14,8 +14,9 @@
 # What it guards: an app built for one .NET does not start on another's
 # runtime, and nothing in the build would say so. global-json.sh holds the
 # SDK to the major and minor global.json names, but an upstream that pins
-# no SDK is built by whichever SDK the image has, and Renovate moves the
-# SDK and runtime images together. This check reads what ships. When the
+# no SDK is built by whichever SDK the image has, and only a .NET major
+# moves the SDK and runtime images together; a patch of either moves
+# alone. This check reads what ships. When the
 # app moves to a new .NET first, the runtime image must move with it,
 # approved on the Dependency Dashboard; when the runtime image moves
 # first, it waits for the app. Each fails here with its own steps to take.

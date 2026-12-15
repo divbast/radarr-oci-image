@@ -195,8 +195,9 @@ breaking change.
   and whenever CI finishes on one of its branches, from
   `.github/workflows/renovate.yml`, which calls divbast/ci's
   `renovate.yml`, as the org's `divbast-renovate` App, managed from
-  `divbast/infra`. It moves the DHI images by digest, with the .NET SDK and
-  runtime grouped in one PR and .NET majors held for Dashboard approval
+  `divbast/infra`. It moves the DHI images by digest, with a .NET
+  SDK or runtime patch in a PR of its own and a .NET major of both in one,
+  held for Dashboard approval
   (renovate-config's `:app`), and Radarr's stable releases as they come.
   After a merge it rebases every open PR left behind main, since GitHub
   re-runs no checks when a base moves and a green check on a stale base
@@ -261,6 +262,15 @@ breaking change.
   oci-image-template's .NET layer's, and prowlarr-, sonarr- and
   lidarr-oci-image's, too, byte for byte but for the SPDX line, so a
   change to one goes to all five
+- **The build turns `TargetLatestRuntimePatch` off.** Upstream sets it
+  for its self-contained releases. In this framework-dependent build it
+  would write the SDK's newest runtime patch into the runtimeconfig as the
+  minimum, so the app would need a runtime as new as its SDK, and an SDK
+  that DHI publishes before the matching runtime would build an app that
+  does not start. `-p:TargetLatestRuntimePatch=false`, beside
+  `-p:SelfContained=false`, makes the app ask for x.0.0 and run on the
+  runtime image's newest patch, so the SDK and runtime patches move on
+  their own
 - **The version and the branch are always passed.**
   `-p:AssemblyVersion=${RADARR_VERSION}` and
   `-p:AssemblyConfiguration=master` override upstream's `10.0.0.*` and
