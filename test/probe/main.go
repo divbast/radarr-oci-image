@@ -69,6 +69,17 @@ func write(name, content string) error {
 	return root.WriteFile(name, []byte(content), 0o600)
 }
 
+// chmod sets dir's mode, through the root as write and mkdir go, so the
+// mode lands on the open directory itself.
+func chmod(mode fs.FileMode) error {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = root.Close() }()
+	return root.Chmod(".", mode)
+}
+
 // mkdir makes the directory name in dir, which name cannot leave.
 func mkdir(name string) error {
 	root, err := os.OpenRoot(dir)
@@ -100,7 +111,7 @@ func rootOwn() error {
 	if err := os.Chown(dir, 0, 0); err != nil {
 		return err
 	}
-	if err := os.Chmod(dir, rootMode); err != nil {
+	if err := chmod(rootMode); err != nil {
 		return err
 	}
 	fi, err := os.Stat(dir)
