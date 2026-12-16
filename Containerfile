@@ -189,7 +189,7 @@ FROM ${RUNTIME_IMAGE} AS runtime
 # read-only relocation table, and needing no library the runtime image does
 # not ship, read from that image's own tree. The Go -dev image has readelf.
 # The binary the final image copies is the one this stage checked.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:4f8f4c151b5db4a1500c6bdce24baba3b83a1893876d2388b29834592abd0dea AS ffprobe-check
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:7ca78e27db499f0b71ebe18d1d6fb76be88ab95033b14b0a986f6d84ee59a611 AS ffprobe-check
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 COPY --from=runtime /usr/lib /runtime/usr/lib
 RUN install -d /usr/local/bin && cat >/usr/local/bin/check-elf <<'EOF' && chmod 0755 /usr/local/bin/check-elf
@@ -250,7 +250,7 @@ process.stdout.write(JSON.stringify({ bomFormat: "CycloneDX", specVersion: "1.6"
 EOF
 
 # The image's health probe, static and on the standard library alone.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:4f8f4c151b5db4a1500c6bdce24baba3b83a1893876d2388b29834592abd0dea AS probe
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:7ca78e27db499f0b71ebe18d1d6fb76be88ab95033b14b0a986f6d84ee59a611 AS probe
 ARG RADARR_VERSION
 WORKDIR /src
 # go.mod's replace names ./.ci, which the build context leaves out: the
