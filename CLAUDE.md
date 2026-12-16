@@ -199,18 +199,19 @@ breaking change.
   SDK or runtime patch in a PR of its own and a .NET major of both in one,
   held for Dashboard approval
   (renovate-config's `:app`), and Radarr's stable releases as they come.
-  After a merge it rebases every open PR left behind main, since GitHub
-  re-runs no checks when a base moves and a green check on a stale base
-  proves nothing. **It merges its own PRs** once every check passes, with
-  a squash, while the repository variable `RADARR_AUTOMERGE` is `enabled`;
-  any other value stops merging from the next run. A new major of
-  divbast/ci, and a raise of `go.mod`'s `go` line, wait for approval on the
-  Dependency Dashboard first. **A merge never publishes.** `build.yml`'s
-  daily run is the publishing slot, through divbast/ci's `app-publish.yml`,
-  and a manual run of `build` publishes at once.
-  `.github/workflows/stall.yml`, through divbast/ci's `stall.yml`, fails
-  each day that updates have stopped flowing: a Renovate PR stuck,
-  Renovate silent, or a daily slot that should have published and did not
+  **Each green update joins main's merge queue**, which tests it on top of
+  main and merges it with a squash, which GitHub signs, while the
+  repository variable `RADARR_AUTOMERGE` is `enabled`; any other value
+  stops queueing from the next run. Renovate rebases an open update only
+  when it conflicts with main, and a PR that fails in the queue is marked
+  red until its next commit. A new major of divbast/ci, and a raise of
+  `go.mod`'s `go` line, wait for approval on the Dependency Dashboard
+  first. **A merge never publishes.** `build.yml`'s daily run is the
+  publishing slot, through divbast/ci's `app-publish.yml`, and a manual run
+  of `build` publishes at once. `.github/workflows/stall.yml`, through
+  divbast/ci's `stall.yml`, fails each day that updates have stopped
+  flowing: a Renovate PR stuck, Renovate silent, or a daily slot that
+  should have published and did not
 - **The publish job publishes for real.** `build.yml` calls
   `app-publish.yml` with `image: ghcr.io/divbast/radarr` and no
   `rehearse`, an input divbast/ci permits only in the template. It tags the
