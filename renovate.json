@@ -21,6 +21,7 @@
       "labels": ["radarr"],
       "commitMessagePrefix": "radarr:",
       "ignoreUnstable": true,
+      "rebaseWhen": "behind-base-branch",
       "automerge": true
     }
   ]
