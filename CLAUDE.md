@@ -203,8 +203,10 @@ breaking change.
   main and merges it with a squash, which GitHub signs, while the
   repository variable `RADARR_AUTOMERGE` is `enabled`; any other value
   stops queueing from the next run. Renovate rebases an open update only
-  when it conflicts with main, and a PR that fails in the queue is marked
-  red until its next commit. A new major of divbast/ci, and a raise of
+  when it conflicts with main, except Radarr's own update, which it also
+  rebases when it falls behind main, because the .NET SDK it needs may
+  arrive in another PR first, and a PR that fails in the queue is marked red
+  until its next commit. A new major of divbast/ci, and a raise of
   `go.mod`'s `go` line, wait for approval on the Dependency Dashboard
   first. **A merge never publishes.** `build.yml`'s daily run is the
   publishing slot, through divbast/ci's `app-publish.yml`, and a manual run
