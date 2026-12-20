@@ -8,8 +8,8 @@
 # assemblies carry it, and the probe compares it with the version Radarr
 # reports. The fetch stage checks out the commit and asserts the release's
 # tag still names it.
-ARG RADARR_VERSION=7.0.3.10918
-ARG RADARR_COMMIT=af772b051ac27a0615c7f8b7f78622b6dc183be0
+ARG RADARR_VERSION=7.1.2.11103
+ARG RADARR_COMMIT=20851c9cdf742c91a2d2d44a025ff0bf5d86273b
 # The runtime: Docker Hardened Images' ASP.NET Core on Debian 13, with ICU,
 # OpenSSL and the .NET runtime the app runs on, no shell and no package
 # manager, and its nonroot user 65532. The app is built framework-dependent,
