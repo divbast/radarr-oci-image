@@ -30,7 +30,7 @@ const (
 
 // suiteProbe is the suite's own probe, which the harness builds for the
 // image's architecture and mounts at [harness.AppProbePath].
-const suiteProbe = "./test/probe"
+const suiteProbe = "./probe"
 
 // asRoot runs a container as root, with the engine's default
 // capabilities, CAP_CHOWN among them, on a read-only root and with no new

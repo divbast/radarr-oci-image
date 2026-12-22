@@ -349,6 +349,15 @@ breaking change.
   import nothing outside the standard library, since the build context
   leaves `.ci/` out, and divbast/ci's `probekit` would put ci code in the
   image
+- **Two Go modules.** The root module is the image's own code and
+  `cmd/divbast-ci-checkout`, and **never imports divbast/ci**, so Renovate,
+  whose clone has no `.ci`, can update it. `test/go.mod` is the module of
+  everything under `test/`, and replaces divbast/ci with `../.ci`; code
+  that imports divbast/ci goes there. `renovate.json` lists `test/go.mod`
+  in `ignorePaths` (the presets' list restated), and after each move of
+  ci's pin runs `go run ./cmd/divbast-ci-checkout` then `go -C test mod
+  tidy`. `cmd/divbast-ci-checkout/main.go` is ci's, byte for byte and so
+  under its BSD-2-Clause, which `just go-lint` checks
 - **`RADARR_VERSION` and `RADARR_COMMIT` stay adjacent, in that order.**
   `renovate.json`'s regex manager moves both in one PR, from Radarr's
   GitHub releases, those GitHub does not mark as a pre-release alone
@@ -406,8 +415,8 @@ the user's go-ahead:
     this repository's root: `divbast-pin`, `divbast-verify-images`,
     `divbast-scan`, `divbast-testcount`, `divbast-published-revision`,
     `divbast-publish-decision`, `divbast-stall` and the rest;
-  - the acceptance `harness` and the `contract` suite, which `go.mod`
-    requires through `replace github.com/divbast/ci => ./.ci`;
+  - the acceptance `harness` and the `contract` suite, which
+    `test/go.mod` requires through `replace github.com/divbast/ci => ../.ci`;
   - `go/golangci.yml`, the one golangci-lint configuration, and
     `.github/actionlint.yaml`.
 
@@ -416,7 +425,8 @@ the user's go-ahead:
   (`divbast-pin`) in each ci workflow that runs this repository's code,
   refuse workflows that call ci at more than one commit
 - **divbast/renovate-config** holds the presets `renovate.json` extends.
-  `renovate.json` adds Radarr's manager and its rule, and nothing else
+  `renovate.json` adds Radarr's manager and its rule, and what the test module
+  needs, and nothing else
 - **divbast/infra** holds the org's settings, this repository's rulesets,
   the `divbast-renovate` App, the `renovate` environment and
   `RADARR_AUTOMERGE`
@@ -430,20 +440,20 @@ the user's go-ahead:
 - `just build` — build the image locally, after `docker login dhi.io`. It
   does not verify the images it builds from; `just ci-tools &&
   .ci/bin/divbast-verify-images` does, with cosign from `mise.toml`
-- `just acceptance` — `go test ./test/acceptance/...` against the image
+- `just acceptance` — `go -C test test ./acceptance/...` against the image
   `just build` wrote, under `ENGINE` (docker unless it says podman),
   through `divbast-testcount`, which fails the run unless a test passed and
   none failed or skipped. `just IMAGE=… acceptance` tests another image.
-  `ENGINE=docker IMAGE=localhost/radarr:dev mise exec -- go test
-  -run TestServes ./test/acceptance/` runs one test. A full run takes
+  `ENGINE=docker IMAGE=localhost/radarr:dev mise exec -- go -C test
+  test -run TestServes ./acceptance/` runs one test. A full run takes
   under a minute
 - `just test` — build, then the acceptance suite
 - `just lint` — pinact, zizmor, actionlint, ShellCheck and shfmt, the Go
   gates (the compiler, `go vet`, `go fix -diff`, `go mod tidy -diff`,
   `golangci-lint fmt --diff` and `golangci-lint run`), `go-test`, `reuse
   lint`, hadolint and `docker build --check`. `go-test` runs every Go test
-  under the race detector, `test/globaljson` and `test/runtimemajor`
-  among them; the acceptance suite skips there, since
+  of both modules under the race detector, `test/globaljson` and
+  `test/runtimemajor` among them; the acceptance suite skips there, since
   `IMAGE` is unset
 - `just archive`, `just scan` — write the image as an OCI archive, then run
   `divbast-scan` over it and the published `:latest`. Needs network access
