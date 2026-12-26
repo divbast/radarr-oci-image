@@ -179,7 +179,7 @@ RUN /tmp/runtime-major.sh /out/bin "${RUNTIME_IMAGE}"
 # every video decoder, dav1d linked in and no network protocol, so it reads
 # the bit depth and the HDR format of a file, which a decoder-less ffprobe
 # does not. The one digest is every later stage's.
-FROM ghcr.io/divbast/ffmpeg:servarr@sha256:2c370372c61176cdb6ba85412a535861a605375318b8073a103e87dbdfb9324b AS ffprobe
+FROM ghcr.io/divbast/ffmpeg:servarr@sha256:d864c396f767bb3f8d9dd9993bf85899aa0be58d81891fabffd9074cc1743d77 AS ffprobe
 
 # The runtime image as a stage of its own, for the check below to read the
 # libraries of: COPY --from takes no variable.
