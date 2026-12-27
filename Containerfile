@@ -18,7 +18,7 @@ ARG RADARR_COMMIT=20851c9cdf742c91a2d2d44a025ff0bf5d86273b
 ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:4bc778ba424ff3fca2d4ced3a08d6dc0a7b236f0ce836508606b1796cab3c838
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:135c60ce88a4c3cd0087aa67d9b6498ee68130c6b313059a459899e66c3b0872 AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:ab82fa9c4424d4371abb93bba8d0683e444c212d1be82bfc2a4302eef123dcf6 AS fetch
 ARG RADARR_VERSION
 ARG RADARR_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -55,7 +55,7 @@ RUN set -eux; \
 # yarn.lock through upstream has one way fewer to act. NODE_ENV stays unset
 # for the install, where production would skip the devDependencies webpack
 # is among; --env production makes webpack's build a production one.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:135c60ce88a4c3cd0087aa67d9b6498ee68130c6b313059a459899e66c3b0872 AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:ab82fa9c4424d4371abb93bba8d0683e444c212d1be82bfc2a4302eef123dcf6 AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
@@ -226,7 +226,7 @@ RUN check-elf /out/ffprobe
 # sources, patches and CPEs; this adds only where the binary sits in this
 # image, and fails the build if a component names nothing the scan can
 # match it by.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:135c60ce88a4c3cd0087aa67d9b6498ee68130c6b313059a459899e66c3b0872 AS sbom
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:ab82fa9c4424d4371abb93bba8d0683e444c212d1be82bfc2a4302eef123dcf6 AS sbom
 COPY --from=ffprobe /records/sbom.cdx.json /tmp/sbom/ffprobe.cdx.json
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN install -d /out \
