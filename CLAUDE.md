@@ -191,8 +191,8 @@ breaking change.
   and the .NET runtime are all executable code that needs security fixes, and
   **nothing in this repository collects their fixes on its own.**
   Rebuilding an unchanged Containerfile does not pick them up. **Renovate
-  is the update path**: it runs every morning, after every merge to main
-  and whenever CI finishes on one of its branches, from
+  is the update path**: it is scheduled every 6 hours, and runs after every
+  merge to main and whenever CI finishes on one of its branches, from
   `.github/workflows/renovate.yml`, which calls divbast/ci's
   `renovate.yml`, as the org's `divbast-renovate` App, managed from
   `divbast/infra`. It moves the DHI images by digest, with a .NET
@@ -206,7 +206,9 @@ breaking change.
   when it conflicts with main, except Radarr's own update, which it also
   rebases when it falls behind main, because the .NET SDK it needs may
   arrive in another PR first, and a PR that fails in the queue is marked red
-  until its next commit. A new major of divbast/ci, and a raise of
+  until its next commit. A scheduled Renovate run rebuilds a failed Renovate
+  pull request, up to 3 times in 7 days, and then it waits for a person. A
+  new major of divbast/ci, and a raise of
   `go.mod`'s `go` line, wait for approval on the Dependency Dashboard
   first. **A merge never publishes.** `build.yml`'s daily run is the
   publishing slot, through divbast/ci's `app-publish.yml`, and a manual run
