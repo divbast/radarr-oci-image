@@ -15,10 +15,10 @@ ARG RADARR_COMMIT=20851c9cdf742c91a2d2d44a025ff0bf5d86273b
 # manager, and its nonroot user 65532. The app is built framework-dependent,
 # so a rebuild of this image patches the runtime. CI verifies its signature
 # by Docker before anything is built, as it does every stage's image below.
-ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:4bc778ba424ff3fca2d4ced3a08d6dc0a7b236f0ce836508606b1796cab3c838
+ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:decc49ee3dcc3bbb44bd6f65fd4d62da05d61aeefe9f20428d7470bd535a73c8
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:f5532b97949c9da462b2e3af27ee19d00f31332da17155f5fd7f81d5cd1cb267 AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:65732f5d5eb730ef439b93062e1bcde31b34ac11a2b1e70716573dfdcc971b95 AS fetch
 ARG RADARR_VERSION
 ARG RADARR_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -55,14 +55,14 @@ RUN set -eux; \
 # yarn.lock through upstream has one way fewer to act. NODE_ENV stays unset
 # for the install, where production would skip the devDependencies webpack
 # is among; --env production makes webpack's build a production one.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:f5532b97949c9da462b2e3af27ee19d00f31332da17155f5fd7f81d5cd1cb267 AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:65732f5d5eb730ef439b93062e1bcde31b34ac11a2b1e70716573dfdcc971b95 AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
     && yarn run build --env production
 
 # The backend, framework-dependent for this stage's own architecture.
-FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:ab80d0fab6cee7491c86d5e9c3c047335e9e0e0cb49416b89f624d2a39f887da AS backend
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:1f7e255721b6089f931ecbccf44b666e6e0e8075db2c365b2da556bd142a7a8d AS backend
 ARG RADARR_VERSION
 ARG TARGETARCH
 # Upstream keeps no lock file, and pins every package by an exact version
@@ -226,7 +226,7 @@ RUN check-elf /out/ffprobe
 # sources, patches and CPEs; this adds only where the binary sits in this
 # image, and fails the build if a component names nothing the scan can
 # match it by.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:f5532b97949c9da462b2e3af27ee19d00f31332da17155f5fd7f81d5cd1cb267 AS sbom
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:65732f5d5eb730ef439b93062e1bcde31b34ac11a2b1e70716573dfdcc971b95 AS sbom
 COPY --from=ffprobe /records/sbom.cdx.json /tmp/sbom/ffprobe.cdx.json
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN install -d /out \
