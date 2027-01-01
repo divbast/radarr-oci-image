@@ -11,8 +11,7 @@ name: stall
 on:
   schedule:
     # Midway between two daily slots, which GitHub starts hours after
-    # build.yml's 21:07 UTC. Twelve minutes after Pisati's stall check, so
-    # the two never start together.
+    # build.yml's 21:07 UTC.
     - cron: '23 13 * * *'
   workflow_dispatch:
 
