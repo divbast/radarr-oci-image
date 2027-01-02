@@ -18,7 +18,7 @@ ARG RADARR_COMMIT=20851c9cdf742c91a2d2d44a025ff0bf5d86273b
 ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:decc49ee3dcc3bbb44bd6f65fd4d62da05d61aeefe9f20428d7470bd535a73c8
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:556eb9e431a38e749fe1a7110883bcd1eede3346f9b707e6d8aa11e2b97df6f6 AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:21b84ce3ff31cee9fcde3615a2139200c6959edbff403cb262566ac249c7e511 AS fetch
 ARG RADARR_VERSION
 ARG RADARR_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -55,14 +55,14 @@ RUN set -eux; \
 # yarn.lock through upstream has one way fewer to act. NODE_ENV stays unset
 # for the install, where production would skip the devDependencies webpack
 # is among; --env production makes webpack's build a production one.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:556eb9e431a38e749fe1a7110883bcd1eede3346f9b707e6d8aa11e2b97df6f6 AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:21b84ce3ff31cee9fcde3615a2139200c6959edbff403cb262566ac249c7e511 AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
     && yarn run build --env production
 
 # The backend, framework-dependent for this stage's own architecture.
-FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:f3b60d419038b0f8e85c2722b12bd21ac5296188de371a16fc651eaac5424fbb AS backend
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:5cae30a367a32d01094955572b2f874ff8b788e52d9d2bd7a47d612450d55590 AS backend
 ARG RADARR_VERSION
 ARG TARGETARCH
 # Upstream keeps no lock file, and pins every package by an exact version
@@ -189,7 +189,7 @@ FROM ${RUNTIME_IMAGE} AS runtime
 # read-only relocation table, and needing no library the runtime image does
 # not ship, read from that image's own tree. The Go -dev image has readelf.
 # The binary the final image copies is the one this stage checked.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:fd55930bc912d95b622025d9b92fd194423fd4dcd41fe19c76cf23d1b8510313 AS ffprobe-check
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:5508e0a6ccceea0187cb416fa50e43dc66c78227daa444aff2aac162549208cf AS ffprobe-check
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 COPY --from=runtime /usr/lib /runtime/usr/lib
 RUN install -d /usr/local/bin && cat >/usr/local/bin/check-elf <<'EOF' && chmod 0755 /usr/local/bin/check-elf
@@ -226,7 +226,7 @@ RUN check-elf /out/ffprobe
 # sources, patches and CPEs; this adds only where the binary sits in this
 # image, and fails the build if a component names nothing the scan can
 # match it by.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:556eb9e431a38e749fe1a7110883bcd1eede3346f9b707e6d8aa11e2b97df6f6 AS sbom
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:21b84ce3ff31cee9fcde3615a2139200c6959edbff403cb262566ac249c7e511 AS sbom
 COPY --from=ffprobe /records/sbom.cdx.json /tmp/sbom/ffprobe.cdx.json
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN install -d /out \
@@ -250,7 +250,7 @@ process.stdout.write(JSON.stringify({ bomFormat: "CycloneDX", specVersion: "1.6"
 EOF
 
 # The image's health probe, static and on the standard library alone.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:fd55930bc912d95b622025d9b92fd194423fd4dcd41fe19c76cf23d1b8510313 AS probe
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:5508e0a6ccceea0187cb416fa50e43dc66c78227daa444aff2aac162549208cf AS probe
 ARG RADARR_VERSION
 WORKDIR /src
 # The root module needs nothing from divbast/ci: the acceptance suite,
